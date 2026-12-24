@@ -178,7 +178,53 @@ vf_rtmp_parse_url(url_in, ...) / vf_rtmp_free_url(...)  // split server/app/stre
   frames sent, time live, last error text. The tablet shows kbps, dropped frames and time.
 - **No other network use:** no telemetry, no DNS lookups other than the stream server host, no HTTP calls.
 
-## 5. C# API (draft)
+## 5. Zero-code setup
+
+A developer who does not write code must be able to install the kit and use it.
+
+1. Import the package `com.gobovr.viewfinder` (UPM git URL or a `.unitypackage` release).
+2. Drag the `ViewfinderCamera` prefab into the scene. No references to wire: the kit finds the XR camera
+   and XR origin at runtime (or in the editor window, if the user wants to pick them).
+3. Use the editor settings window **Tools > Viewfinder > Settings** to set every option and save it into the
+   prefab / scene.
+
+A `Tools > Viewfinder > Add Camera To Scene` menu item does steps 2 and 3 in one click. The kit creates a
+build settings entry for the sample scene and asks for the Android permissions at build time
+(automatic `AndroidManifest` post-processor adds `RECORD_AUDIO` and `INTERNET` only when missing).
+
+### 5.1 Editor settings window
+
+A normal Unity editor window (`EditorWindow`, IMGUI or UI Toolkit) with these rows:
+
+- Resolution: 720p (default) / 1080p (with a note about heat and a warning shown to players).
+- Bitrate: slider 1 to 12 Mbps (default 4).
+- Recap length: 15 / 30 / 60 s (default 30).
+- Spawn button: button choice (X default, Y, A, B, menu, grip, trigger), hand (left/right), and a checkbox
+  to turn the spawn button off.
+- Tablet mode: follows the hand or stays in the world; tablet scale.
+- Keyboard/mouse test keys for the editor (default F9 = spawn tablet, F10 = photo, F11 = clip).
+- Stream URL and key fields (left empty by default; the player can also enter them on the tablet).
+- "Apply to prefab" and "Apply to scene" buttons, plus "Revert".
+- A "Check setup" line: XR camera found, Android arm64 target, Rust library present.
+
+The window changes the `ViewfinderCamera` fields (serialized settings object), so the scene and prefab keep
+the settings. No code is needed for any option.
+
+### 5.2 Spawn button
+
+- The player presses a chosen controller button (default **X** on the left controller) to spawn the camera
+  tablet and bring it to the player's hand (about 35 cm in front of the chest, held in the hand pose).
+- If the tablet is already spawned but hidden, the button shows it.
+- If the tablet is spawned but far from the player (for example left somewhere), a second press brings it
+  back to the player. The button toggles: hidden -> in hand -> in hand (re-grabbed). The tablet has a small
+  "put away" button or the game can call `HideTablet()`.
+- Input is read with the Unity Input System when present, else the legacy `UnityEngine.XR.InputDevices`.
+  No input action asset is needed. The button is in the settings window, so the developer never edits input
+  code. Keyboard test keys work in the editor.
+- On spawn the camera starts (`StartCamera()`) and the encoder starts. When the tablet is put away, the
+  camera and encoder stop.
+
+## 6. C# API (draft)
 
 ```csharp
 public class ViewfinderCamera : MonoBehaviour {
@@ -190,6 +236,9 @@ public class ViewfinderCamera : MonoBehaviour {
     public void SaveRecap();                      // writes the last RecapLength seconds
     public void StartStream(string url, string key);  // or StartStream(string fullUrl)
     public void StopStream();
+    public void ToggleTablet();                   // same as the spawn button
+    public void ShowTablet();
+    public void HideTablet();                     // puts the tablet away, stops camera
     public void SetResolution(int width, int height); // 1280x720 or 1920x1080
     public void SetBitrate(int bitsPerSecond);    // 1_000_000 .. 12_000_000
     public void SetRecapSeconds(int seconds);     // 15, 30 or 60
@@ -197,12 +246,12 @@ public class ViewfinderCamera : MonoBehaviour {
 }
 ```
 
-- Three-line developer setup: import package, add `ViewfinderCamera` prefab, call `StartCamera()`.
+- The C# API is optional. The prefab and the settings window do everything without code.
 - The prefab includes the tablet UI. Games can hide the tablet and use the API from their own UI.
 - All calls are safe from the Unity main thread. The API validates values and returns a clear error string
   for the tablet ("Bitrate must be 1 to 12 Mbps").
 
-## 6. Player tablet UI
+## 7. Player tablet UI
 
 - A floating handheld tablet model with a live preview and large buttons (at least 6 cm wide in VR), each with
   an icon and a simple English label: **Photo**, **Record**, **Save Recap**, **Stream**, **Settings**.
@@ -211,10 +260,12 @@ public class ViewfinderCamera : MonoBehaviour {
 - Toasts: "Photo saved", "Clip saved (18 s)", "Saved recap (30 s)", "Could not save clip".
 - Settings page: resolution (720p / 1080p with heat warning), bitrate slider, recap length (15 / 30 / 60),
   stream URL and key fields (with paste support on Quest), and a "Forget stream key" button.
-- The tablet can be shown/hidden with a controller button by the game (API), and follows the hand or the world
-  like a normal VR prop.
+- The player gets the tablet with the spawn button (default X) and can put it away with a small "put away"
+  button. It follows the hand or the world like a normal VR prop.
+- The tablet also has a key pad (paste URL and key) and a "Forget stream key" button, so stream setup is
+  paste-once and no code.
 
-## 7. Repo layout
+## 8. Repo layout
 
 ```
 README.md
@@ -231,10 +282,12 @@ rust/viewfinder-rtmp/                     crate cdylib + C ABI
   cargo config for arm64-linux-android
 ```
 
-## 8. Testing plan
+## 9. Testing plan
 
 1. **Unity 6 test project (first):** on a Quest 3, render a texture, encode with MediaCodec, save a 10 s clip,
    take a photo. This is the main risk and comes before the nicer UI.
+1b. **Zero-code check:** a developer can import the package, drag in the prefab, change options in the
+   editor settings window, and press X in the headset to get the tablet. No code edits.
 2. **Rust RTMP:** stream a test pattern to a local MediaMTX RTMP server, check it plays in ffplay/VLC. Then
    test Twitch/YouTube if keys are available.
 3. **Audio:** mic clip and stream audio sync; then game audio mix.
@@ -243,7 +296,7 @@ rust/viewfinder-rtmp/                     crate cdylib + C ABI
 6. **Limits:** 1080p heat warning, camera off stops the encoder, storage-full error, stream reconnect after
    network drop.
 
-## 9. Open questions
+## 10. Open questions
 
 - Capture source: mono copy of the main camera view (planned) or one eye of the stereo render?
 - Clip save: `MediaMuxer` in C#/Java bridge (planned) or reuse the Rust muxer for MP4 too?

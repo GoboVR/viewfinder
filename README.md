@@ -39,11 +39,24 @@ Design stage. The spec is written. Unity test project, Rust RTMP library and cam
 
 Labels use simple English and plain icons so players can use the tablet without reading a manual.
 
-## For developers
+## For developers: no code needed
 
-1. Import the package `com.gobovr.viewfinder` (or copy the folder into `Assets/`).
-2. Add the `ViewfinderCamera` prefab to your scene and set the capture camera.
-3. Call `StartCamera()` from your game code.
+1. Import the package `com.gobovr.viewfinder` (or copy the folder into `Assets/`). Also accept the prompt to add the sample scene to your build.
+2. Drag the `ViewfinderCamera` prefab into your scene and press Play. The kit finds your XR camera and origin by itself. You do not need to wire references.
+3. Open **Tools > Viewfinder > Settings** (a normal Unity editor window) and set what you want: resolution, bitrate, Recap length, the spawn button, and whether the tablet follows the hand or the world. The settings are saved in the prefab and in the scene.
+
+That is all. The player can now press the spawn button (default **X** on the left controller) to get the camera tablet.
+
+### The spawn button
+
+- Press **X** to spawn the camera tablet and bring it to the player's hand. Press **X** again while the tablet is out of reach to bring it back to you.
+- In the settings window you can pick another button or hand: X, Y, A, B, menu, grip or trigger, on the left or right controller.
+- The kit reads the button through the Unity Input System (or the XR input device in the legacy input manager). No action asset setup is needed.
+- You can turn the spawn button off in the settings window if your game has its own button.
+
+### Using the C# API (optional)
+
+If your game wants to drive the camera from its own UI or a script:
 
 ```csharp
 var cam = FindFirstObjectByType<ViewfinderCamera>();
@@ -53,6 +66,7 @@ cam.StartClip();  cam.StopClip();       // MP4 clip to the gallery
 cam.SaveRecap();                        // last 30 s as a clip
 cam.StartStream(url, key);              // RTMP live stream
 cam.StopStream();
+cam.ToggleTablet();                     // same as the spawn button
 cam.SetResolution(1920, 1080);          // 1080p shows a heat warning
 cam.SetBitrate(6_000_000);
 cam.SetRecapSeconds(60);                // 15, 30 or 60
@@ -69,6 +83,7 @@ cam.SetRecapSeconds(60);                // 15, 30 or 60
 | Audio codec | AAC-LC, 44.1 kHz stereo, 128 kbps | - |
 | Recap length | 30 s | 15 s, 30 s, 60 s |
 | Encoder state | off until the camera is on | - |
+| Spawn button | X on the left controller | X, Y, A, B, menu, grip, trigger; off |
 
 ## Repo layout
 
