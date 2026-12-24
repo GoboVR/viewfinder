@@ -253,17 +253,46 @@ public class ViewfinderCamera : MonoBehaviour {
 
 ## 7. Player tablet UI
 
-- A floating handheld tablet model with a live preview and large buttons (at least 6 cm wide in VR), each with
-  an icon and a simple English label: **Photo**, **Record**, **Save Recap**, **Stream**, **Settings**.
-- States are obvious: Record turns into **Stop** with a red dot and a timer; Stream shows "Connecting…",
-  "Live 1200 kbps · 0 dropped · 0:42", or "Stream error: check URL and key".
-- Toasts: "Photo saved", "Clip saved (18 s)", "Saved recap (30 s)", "Could not save clip".
-- Settings page: resolution (720p / 1080p with heat warning), bitrate slider, recap length (15 / 30 / 60),
-  stream URL and key fields (with paste support on Quest), and a "Forget stream key" button.
-- The player gets the tablet with the spawn button (default X) and can put it away with a small "put away"
-  button. It follows the hand or the world like a normal VR prop.
+### 7.1 Look: close to the LIV feel, our own design
+
+The tablet should look and feel close to what players know from the liv-style VR camera panels: a dark,
+rounded, floating control panel with a live preview and big round buttons. It is our own original art and
+layout. We do **not** copy LIV assets, fonts, icons, code, logo or the LIV name, and we do not show a forced
+logo.
+
+- **Shape:** a slightly curved, thin floating panel about 22 x 14 cm in VR, with rounded corners, a dark
+  charcoal glass background (about 80% opaque), a soft edge highlight and a light shadow. The live preview
+  fills the top part with the same rounded corners.
+- **Preview:** the live capture texture, with a thin border that changes color with state. A small dark
+  status pill sits at the top left of the preview: a red dot and timer while recording, a live dot and time
+  while streaming, or the mode name when idle. Top right shows `720p · 30` or `1080p · 30`.
+- **Bottom bar:** a row of large round buttons (at least 5 cm in VR) with a plain icon and a simple English
+  label under the preview. The main button is the biggest (about 7 cm) and sits in the center. Mode buttons:
+  **Photo**, **Record**, **Save Recap**, **Stream**; a smaller **Settings** gear and **Put away** button sit
+  at the right end. Active buttons glow in the accent color for that state.
+- **Colors:** light gray-white accent when idle, red when recording, amber when saving a Recap, blue-green
+  when live, blue for connecting, amber warning for heat or errors. Big, high-contrast icons and labels.
+- **States are obvious:** Record turns into **Stop** with a red ring; Stream shows "Connecting…",
+  "Live 1200 kbps · 0 dropped · 0:42", or "Stream error: check URL and key". A thin progress ring around
+  the Recap button shows how full the buffer is (up to the recap length).
+- **Toasts:** short rounded pills slide in just above the buttons: "Photo saved", "Clip saved (18 s)",
+  "Saved recap (30 s)", "Could not save clip".
+- **Settings page:** slides over the preview with large rows and big sliders: resolution (720p / 1080p with
+  heat warning), bitrate slider, recap length (15 / 30 / 60), stream URL and key fields (with paste support
+  on Quest), and a "Forget stream key" button. A Back arrow returns to the camera page.
+- **Motion:** light and quick (about 150 ms fade/scale on press, soft haptic tick on Quest controller). No
+  heavy animation, because the encoder runs at the same time.
+- **Assets:** original icons and simple shapes drawn as vector sprites or TMP icons inside the package.
+  No external brand assets, no trademarked names.
+
+### 7.2 Tablet behavior
+
+- The player gets the tablet with the spawn button (default X) and can put it away with the small **Put away**
+  button. It follows the hand or the world like a normal VR prop (set in the editor settings window).
 - The tablet also has a key pad (paste URL and key) and a "Forget stream key" button, so stream setup is
   paste-once and no code.
+- The tablet prefab uses Unity UI (uGUI) on a world-space canvas with a Plate/URP-compatible unlit shader, so
+  it works with URP and Built-in render pipelines and is easy to re-skin.
 
 ## 8. Repo layout
 

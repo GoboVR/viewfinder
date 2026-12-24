@@ -39,6 +39,16 @@ Design stage. The spec is written. Unity test project, Rust RTMP library and cam
 
 Labels use simple English and plain icons so players can use the tablet without reading a manual.
 
+## Look and feel
+
+The tablet has the same simple feel as the liv-style VR camera panels: a dark, rounded floating panel with a
+big live preview, a status pill (red dot and timer while recording, live dot while streaming), a row of big
+round buttons with plain icons, and colors that change with the state (white idle, red recording, amber
+Recap, blue-green live). Settings slides over the preview.
+
+The look is our own original design. We do not copy LIV assets, code, icons, logo or name, and there is no
+forced logo.
+
 ## For developers: no code needed
 
 1. Import the package `com.gobovr.viewfinder` (or copy the folder into `Assets/`). Also accept the prompt to add the sample scene to your build.
