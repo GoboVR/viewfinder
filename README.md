@@ -21,6 +21,11 @@ Add one prefab and one component. Your players get a simple camera tablet with b
 **Privacy:** no tracking, no analytics, no account, no game key, no forced logo, no data sent out.
 The only network connection is the RTMP server that the player enters.
 
+**Libraries:** the kit can use other open-source libraries where they help, for example FFmpeg (for audio/video
+helpers or test tools), `rml_rtmp`, or Unity packages. We prefer permissive licenses (MIT, BSD, Apache-2.0).
+An LGPL library such as an LGPL build of FFmpeg is fine as an optional part if its license is kept. We keep
+the license and notice of every library we use, and list it here.
+
 The full design is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Status

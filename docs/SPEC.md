@@ -23,6 +23,13 @@ license, and no Meta account or game key.
 6. **Rust is for the streaming side only.** RTMP handshake, FLV muxing, send, reconnect, URL/key handling,
    basic stats, and audio resample/mix if useful. Rust is never in the render loop.
 7. MIT license for the whole repo.
+8. **Other libraries are allowed.** The kit can use other open-source libraries when they help, for example
+   FFmpeg for test tools or audio/video helpers, `rml_rtmp` for RTMP, or Unity packages. Rules: use a
+   permissive license (MIT, BSD, Apache-2.0) where possible; an LGPL library such as an LGPL build of FFmpeg
+   is fine as an optional part if its license terms are kept and it can be replaced; no GPL/AGPL code in the
+   MIT core unless it is an optional add-on with a clear note. Keep the license text and notices of every
+   library, and note each one in the README. Do not use LIV SDK, GorillaShirts or other code without a
+   permissive license.
 
 ## 3. Targets and defaults
 
@@ -366,5 +373,7 @@ rust/viewfinder-rtmp/                     crate cdylib + C ABI
 - Clip save: `MediaMuxer` in C#/Java bridge (planned) or reuse the Rust muxer for MP4 too?
 - Quest gallery visibility: check `MediaStore` `Movies/Viewfinder` and `Pictures/Viewfinder` show in the Quest
   gallery app on current Horizon OS.
-- `rml_rtmp` viability for arm64 Android; fallback is a small own client.
+- _rml_rtmp_ viability for arm64 Android; fallback is a small own client.
+- Which libraries to use: FFmpeg (LGPL build, or only for test tools and audio helpers), `rml_rtmp`, or a
+  small own RTMP client. Pick per part, keep notices, and keep the MIT core clean.
 - 1080p on Quest 3: stable bitrate and thermal behavior in long sessions.
