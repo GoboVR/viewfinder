@@ -1,0 +1,21 @@
+[package]
+name = "viewfinder-rtmp"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "RTMP streaming library for Viewfinder (URL/key handling, FLV tags, reconnect, stats) with a C ABI for Unity"
+
+[lib]
+name = "viewfinder_rtmp"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+rml_rtmp = "0.8.0"
+bytes = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
