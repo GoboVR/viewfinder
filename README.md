@@ -49,6 +49,20 @@ Recap, blue-green live). Settings slides over the preview.
 The look is our own original design. We do not copy LIV assets, code, icons, logo or name, and there is no
 forced logo.
 
+## Make it yours: skins
+
+The look is a **skin** (a `ViewfinderSkin` asset). Your game can give the tablet its own model, colors,
+icons, font and labels and keep the same buttons and functions, like a game with its own camera prop and
+liv-style controls.
+
+- In **Tools > Viewfinder > Settings**, pick a skin preset or press **New skin**.
+- Change the panel model prefab (any mesh with a screen), accent colors per state, background, button size,
+  layout preset (Tablet, HandCam, Bar), icons, font, labels, haptics and sounds. Change nothing in code.
+- Three sample skins come with the package: Default Dark, Light and HandCam. Copy one and edit it.
+- At runtime, call `cam.Skin = skin;` or `cam.SetSkin(skin);` to switch.
+- A skin changes how the camera looks, not what it does: the button functions, default labels and privacy
+  rules stay the same.
+
 ## For developers: no code needed
 
 1. Import the package `com.gobovr.viewfinder` (or copy the folder into `Assets/`). Also accept the prompt to add the sample scene to your build.
@@ -94,6 +108,7 @@ cam.SetRecapSeconds(60);                // 15, 30 or 60
 | Recap length | 30 s | 15 s, 30 s, 60 s |
 | Encoder state | off until the camera is on | - |
 | Spawn button | X on the left controller | X, Y, A, B, menu, grip, trigger; off |
+| Skin | Default Dark | Any skin asset; presets Tablet, HandCam, Bar |
 
 ## Repo layout
 

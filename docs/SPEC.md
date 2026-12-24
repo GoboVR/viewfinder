@@ -202,6 +202,9 @@ A normal Unity editor window (`EditorWindow`, IMGUI or UI Toolkit) with these ro
 - Spawn button: button choice (X default, Y, A, B, menu, grip, trigger), hand (left/right), and a checkbox
   to turn the spawn button off.
 - Tablet mode: follows the hand or stays in the world; tablet scale.
+- Look and feel (skin): a skin picker with presets (Classic Dark, Light, and your own), accent color per state
+  (idle, recording, recap, live), corner radius, background opacity, control layout (tablet, hand camera,
+  minimal bar), and optional custom tablet model prefab, button icons, font and label text. See 7.2.
 - Keyboard/mouse test keys for the editor (default F9 = spawn tablet, F10 = photo, F11 = clip).
 - Stream URL and key fields (left empty by default; the player can also enter them on the tablet).
 - "Apply to prefab" and "Apply to scene" buttons, plus "Revert".
@@ -243,6 +246,7 @@ public class ViewfinderCamera : MonoBehaviour {
     public void SetBitrate(int bitsPerSecond);    // 1_000_000 .. 12_000_000
     public void SetRecapSeconds(int seconds);     // 15, 30 or 60
     public ViewfinderState State { get; }         // for your own UI
+    public ViewfinderSkin Skin { get; set; }      // look and feel; SetSkin(skin) at runtime
 }
 ```
 
@@ -285,7 +289,34 @@ logo.
 - **Assets:** original icons and simple shapes drawn as vector sprites or TMP icons inside the package.
   No external brand assets, no trademarked names.
 
-### 7.2 Tablet behavior
+### 7.2 Skins: the developer can change the look and feel
+
+The kit is the camera engine and a default skin on top. The look is data, not code. Any game can give the
+tablet its own model, colors and icons and still use the same buttons and functions, like a game that has
+its own camera prop but the same liv-style controls.
+
+- **Skin asset:** a `ViewfinderSkin` ScriptableObject holds: panel model prefab (or default flat panel),
+  screen material and shader, background color and opacity, accent colors per state, icon sprites or TMP
+  icons, font, label text overrides, button size and layout preset, toast style, haptics on/off and sound
+  clips, and an optional brand name shown in the status pill (empty by default; no forced logo).
+- **One field in the component:** `ViewfinderCamera.skin` (or "Skin" in the editor settings window). Drop in
+  a skin asset, or press "New skin" in the window. All UI elements read from the skin at spawn, so the
+  developer changes no code and no prefab by hand.
+- **Model swap:** the skin can point at any prefab with a screen mesh (a name tag, a camcorder, a phone, a
+  retro camera). The kit fits the world-space canvas to the mesh named `Screen` (or any renderer the skin
+  marks as the screen) and keeps the same buttons and preview. Colliders are added to the model for grab.
+- **Layout presets:** `Tablet` (default panel, preview on top, bottom button row), `HandCam` (smaller, preview
+  fills the body, slim side buttons) and `Bar` (minimal floating bar with the main buttons and no preview
+  frame). Layout is driven by the same skin data, so a custom model with a screen works with any preset.
+- **Themes:** every skin can have variants (for example a game-themed color set), picked on the component or
+  by the game at runtime with `SetSkin(skin)`.
+- **Defaults:** with no skin set, the kit uses the built-in `Default` skin (dark rounded panel from 7.1).
+- **What stays fixed:** the button functions, the icons' meaning, the simple English default labels and the
+  privacy rules (no forced logo, no data sent out). A skin can change how they look, not what the kit does.
+- **Samples:** the package ships 3 sample skins (Default Dark, Light, HandCam) and one example custom model
+  skin, so a developer can copy one and edit it in the editor.
+
+### 7.3 Tablet behavior
 
 - The player gets the tablet with the spawn button (default X) and can put it away with the small **Put away**
   button. It follows the hand or the world like a normal VR prop (set in the editor settings window).
@@ -303,6 +334,8 @@ docs/SPEC.md
 unity/Packages/com.gobovr.viewfinder/     UPM package
   package.json
   Runtime/                                ViewfinderCamera, Encoder, ClipWriter, RecapBuffer, Stream, Tablet UI
+  Runtime/UI/                             Tablet UI, layouts, ViewfinderSkin (theme and model swap)
+  Skins~/                                 sample skins (Default Dark, Light, HandCam, custom model example)
   Runtime/Android/                        MediaCodec/MediaMuxer/MediaStore bridge
   Shaders/                                Blit/encode shader
   Samples~/QuestCameraTest/               sample scene
@@ -321,6 +354,8 @@ rust/viewfinder-rtmp/                     crate cdylib + C ABI
    test Twitch/YouTube if keys are available.
 3. **Audio:** mic clip and stream audio sync; then game audio mix.
 4. **Tablet prefab and UI:** all buttons on the Quest 3; pasted stream URL and key remembered across restart.
+4b. **Skins:** swap the skin, colors, icons and a custom model prefab in the editor window; all buttons work
+   the same on the Quest 3.
 5. **Recap:** 15/30/60 s, keyframe alignment, buffer still filling, memory bound.
 6. **Limits:** 1080p heat warning, camera off stops the encoder, storage-full error, stream reconnect after
    network drop.
